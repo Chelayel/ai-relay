@@ -38,7 +38,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: macos-14,       id: macos-arm64 }
+          - { runner: macos-15,       id: macos-arm64 }
           - { runner: macos-15-intel, id: macos-x64 }
           # The oldest Ubuntu on offer: the bundled runtime links against the
           # build machine's glibc, and an older one runs on more distributions.
