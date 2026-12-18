@@ -7,6 +7,7 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
+import java.time.LocalDate
 
 /**
  * The agent's window onto anything outside the repo: a search over the open web
@@ -27,7 +28,7 @@ import java.nio.charset.StandardCharsets
  * gateway is free to strip it. A plain function tool works on every backend and
  * through every gateway.
  */
-class Web(private val config: Config) {
+class Web(private val config: Config, private val today: () -> LocalDate = LocalDate::now) {
 
     /**
      * Which search API [webSearch] talks to. Fetching a URL needs no provider,
@@ -59,6 +60,23 @@ class Web(private val config: Config) {
 
     private val apiKey: String get() = config.get("search.api.key").orEmpty()
 
+    /**
+     * Google's Custom Search JSON API, behind [Provider.GOOGLE], has been closed to
+     * new customers since January 2026 and stops answering existing ones on this
+     * day. From then on the provider is treated as unavailable — webSearch is not
+     * advertised and the reason names the replacements — rather than left to fail
+     * every call with whatever Google's endpoint returns.
+     */
+    private val googleCseEnd: LocalDate = LocalDate.of(2027, 1, 1)
+
+    private val googleCseEnded: Boolean get() = !today().isBefore(googleCseEnd)
+
+    /** A warning about a configured provider that still works but is going away, or null. */
+    fun searchNotice(): String? =
+        if (provider == Provider.GOOGLE && !googleCseEnded)
+            "Google's Custom Search JSON API shuts down on $googleCseEnd; switch search.provider to brave or tavily."
+        else null
+
     /** Google Programmable Search engine id, for [Provider.GOOGLE] only. */
     private val searchCx: String get() = config.get("search.cx").orEmpty()
 
@@ -68,9 +86,11 @@ class Web(private val config: Config) {
     /** Why [webSearch] is unavailable, or null when it will work. */
     fun searchUnavailable(): String? = when (provider) {
         Provider.NONE ->
-            "no search provider is configured. Set search.provider to brave, tavily or google and " +
-                "search.api.key to that provider's key (google also needs search.cx)."
+            "no search provider is configured. Set search.provider to brave or tavily and " +
+                "search.api.key to that provider's key."
         Provider.GOOGLE -> when {
+            googleCseEnded -> "Google's Custom Search JSON API was shut down on $googleCseEnd. " +
+                "Set search.provider to brave or tavily and search.api.key to that provider's key."
             apiKey.isBlank() -> "search.api.key is not set (Google Custom Search API key)."
             searchCx.isBlank() -> "search.cx is not set (Programmable Search engine id)."
             else -> null

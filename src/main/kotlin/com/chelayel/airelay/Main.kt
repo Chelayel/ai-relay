@@ -382,6 +382,7 @@ private fun printWeb() {
     val unavailable = web.searchUnavailable()
     if (unavailable == null) {
         println("  ${Ansi.dim("search  ")} ${Ansi.cyan(web.provider.id)}")
+        web.searchNotice()?.let { println("  ${Ansi.dim("        ")} ${Ansi.yellow(it)}") }
     } else {
         println("  ${Ansi.dim("search  ")} ${Ansi.yellow("unavailable")} ${Ansi.dim(unavailable)}")
     }
