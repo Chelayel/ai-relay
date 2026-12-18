@@ -500,7 +500,7 @@ class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disposable 
         { label: "GitHub Copilot", detail: "Nothing to set up — uses GitHub's Copilot CLI and its login", id: "github" },
         { label: "Codex", detail: "Nothing to set up — uses OpenAI's Codex CLI and your ChatGPT login", id: "codex" },
         { label: "OpenCode", detail: "Nothing to set up — uses OpenCode and its own providers", id: "opencode" },
-        { label: "Web search", detail: "Let the agent search the web (Brave, Tavily or Google)", id: "web" },
+        { label: "Web search", detail: "Let the agent search the web (Brave or Tavily)", id: "web" },
         { label: "Claude", detail: "Nothing to set up — uses the claude CLI's own login", id: "claude" },
       ],
       { placeHolder: "What to set up?" },
@@ -582,11 +582,10 @@ class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disposable 
         updates["copilot.mode"] = "browser";
         updates["copilot.url"] = (await ask("copilot.url", "Copilot page", { placeHolder: "https://m365.cloud.microsoft/chat" })) || "https://m365.cloud.microsoft/chat";
       } else {
-        const provider = await vscode.window.showQuickPick(["brave", "tavily", "google"], { placeHolder: "Search provider" });
+        const provider = await vscode.window.showQuickPick(["brave", "tavily"], { placeHolder: "Search provider" });
         if (!provider) return;
         updates["search.provider"] = provider;
         updates["search.api.key"] = await ask("search.api.key", `${provider} API key`, { password: true });
-        if (provider === "google") updates["search.cx"] = await ask("search.cx", "Programmable Search engine id (cx)");
       }
     } catch (e) {
       if ((e as Error).message === "cancelled") return;

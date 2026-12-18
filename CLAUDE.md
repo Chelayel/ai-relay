@@ -280,7 +280,8 @@ it that way — no model or tool code in either shell.
   Mojeek all answer an automated client with a challenge page, and a scraper that
   silently returns nothing is worse than no search — the model reads "no results"
   as "nothing exists" and goes back to guessing. So `webSearch` needs a provider
-  (brave / tavily / google CSE) and is **not advertised at all until one is
+  (brave / tavily; google CSE until Google shuts it down on 2027-01-01, after
+  which `Web` treats it as unconfigured) and is **not advertised at all until one is
   configured**, while `fetchUrl` and `mavenSearch` need no key and always work.
   `mavenSearch` is there for the specific fact models get wrong most often on an
   upgrade — which group an artifact ships under, and which versions exist.
@@ -618,9 +619,9 @@ Beyond the per-backend connection keys, in `~/.airelay/config.properties` or as
 | Key | Default | What it does |
 | --- | --- | --- |
 | `web.enabled` | `true` | Master switch; `false` takes the agent offline. |
-| `search.provider` | — | `brave`, `tavily` or `google`. Unset = no `webSearch`. |
+| `search.provider` | — | `brave` or `tavily` (`google` works until 2027-01-01, when Google shuts the API down). Unset = no `webSearch`. |
 | `search.api.key` | — | That provider's key. Set alone, it implies `brave`. |
-| `search.cx` | — | Google Programmable Search engine id (`google` only). |
+| `search.cx` | — | Google Programmable Search engine id (`google` only, until 2027-01-01). |
 | `mcp.config` | — | Path to an `mcpServers` JSON file, overriding the search order. |
 | `gemini.max.tool.rounds` | `300` | Tool rounds before the loop gives up. |
 | `gemini.history.window` | `240` | Turns kept in the prompt before trimming. |

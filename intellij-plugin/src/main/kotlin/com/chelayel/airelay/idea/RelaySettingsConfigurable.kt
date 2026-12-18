@@ -85,7 +85,7 @@ class RelaySettingsConfigurable : Configurable {
 
     // Web
     private val webEnabled = JBCheckBox("Let the agent read URLs, search the web and query Maven Central")
-    private val searchProvider = ComboBox(arrayOf("", "brave", "tavily", "google")).labelled(mapOf("" to "None (no web search)", "brave" to "Brave Search", "tavily" to "Tavily", "google" to "Google Programmable Search"))
+    private val searchProvider = ComboBox(arrayOf("", "brave", "tavily", "google")).labelled(mapOf("" to "None (no web search)", "brave" to "Brave Search", "tavily" to "Tavily", "google" to "Google Programmable Search (shuts down 2027-01-01)"))
     private val searchKey = JBPasswordField()
     private val searchCx = JBTextField()
     private val webTest = JButton("Test web access")

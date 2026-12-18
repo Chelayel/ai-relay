@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import java.nio.charset.StandardCharsets
+import java.time.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -170,9 +171,32 @@ class WebTest {
 
     @Test
     fun `google needs an engine id as well as a key`() {
-        val partial = Web(configOf("search.provider" to "google", "search.api.key" to "k"))
+        val partial = Web(configOf("search.provider" to "google", "search.api.key" to "k")) { beforeGoogleEnd }
         assertTrue(partial.searchUnavailable()?.contains("search.cx") == true)
     }
+
+    @Test
+    fun `google works with a warning until its shutdown`() {
+        val google = Web(googleConfig()) { beforeGoogleEnd }
+        assertEquals(null, google.searchUnavailable())
+        assertTrue("webSearch" in google.specs().map { it.name })
+        assertTrue(google.searchNotice()?.contains("2027-01-01") == true)
+    }
+
+    @Test
+    fun `google is unavailable from its shutdown day`() {
+        val google = Web(googleConfig()) { LocalDate.of(2027, 1, 1) }
+        assertTrue(google.searchUnavailable()?.contains("shut down") == true)
+        assertFalse("webSearch" in google.specs().map { it.name })
+        assertEquals(null, google.searchNotice())
+        val out = google.execute("webSearch", JsonObject().apply { addProperty("query", "x") })
+        assertTrue(out.get("error")?.asString.orEmpty().contains("brave"))
+    }
+
+    private val beforeGoogleEnd = LocalDate.of(2026, 12, 31)
+
+    private fun googleConfig() =
+        configOf("search.provider" to "google", "search.api.key" to "k", "search.cx" to "cx")
 
     @Test
     fun `web can be switched off entirely`() {
